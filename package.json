@@ -1,0 +1,24 @@
+{
+  "name": "cloudberry-climb",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cloudberry Climb — a cozy procedurally generated vertical platformer",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "verify:levels": "tsx scripts/verify-levels.ts"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.2.8",
+    "@fontsource/nunito": "^5.2.8",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}
