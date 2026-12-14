@@ -813,7 +813,10 @@ export class Game {
     // A wooden plank starts to tremble the moment it takes our weight.
     if (p.onGround && p.groundId) {
       const cs = this.crumbles.get(p.groundId);
-      if (cs && cs.mode === 'idle') this.setCrumbleMode(p.groundId, 'shaking');
+      if (cs && cs.mode === 'idle') {
+        this.setCrumbleMode(p.groundId, 'shaking');
+        audio.creak();
+      }
     }
 
     this.checkCollectibles();

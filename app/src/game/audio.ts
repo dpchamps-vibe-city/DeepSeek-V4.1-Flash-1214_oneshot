@@ -130,6 +130,10 @@ export class AudioEngine {
   private schedule(): void {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
+    // After a throttled background tab, skip missed notes instead of playing them all at once.
+    if (this.nextNoteTime < ctx.currentTime - 0.4) {
+      this.nextNoteTime = ctx.currentTime + 0.08;
+    }
     const horizon = ctx.currentTime + 0.32;
     let guard = 0;
     while (this.nextNoteTime < horizon && guard++ < 32) {
@@ -337,6 +341,11 @@ export class AudioEngine {
   star(): void {
     this.tone(1318.5, 0, 0.35, 'sine', 0.1);
     this.tone(1760, 0.07, 0.45, 'sine', 0.09);
+  }
+
+  creak(): void {
+    this.noise(0, 0.16, 0.09, 850, 'bandpass');
+    this.tone(190, 0, 0.2, 'sawtooth', 0.045, { slideTo: 110 });
   }
 
   respawn(): void {
