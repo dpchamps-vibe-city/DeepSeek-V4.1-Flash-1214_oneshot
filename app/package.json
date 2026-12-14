@@ -3,10 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Cloudberry Climb — a cozy procedurally generated vertical platformer",
+  "description": "Cloudberry Climb - a cozy procedurally generated vertical platformer",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "npm run build && node scripts/sync-root.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "verify:levels": "tsx scripts/verify-levels.ts"
   },

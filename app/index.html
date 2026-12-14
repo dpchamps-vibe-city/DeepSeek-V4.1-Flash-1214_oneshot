@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#6fb3df" />
+    <meta
+      name="description"
+      content="Cloudberry Climb — a cozy, procedurally generated vertical platformer. Hop across floating garden isles, gather sun motes, find moonpetals and chase a flawless climb to the Starlit Summit."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta property="og:title" content="Cloudberry Climb — A Cozy Sky Platformer" />
+    <meta property="og:description" content="A cozy, procedurally generated vertical platformer. Six floating regions, checkpoints, hidden moonpetals and 18 stars to collect." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./ui/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Cloudberry Climb — A Cozy Sky Platformer</title>
+    <link rel="icon" type="image/svg+xml" href="./ui/favicon.svg" />
+    <link rel="preload" href="./models/character-oopi.glb" as="fetch" crossorigin />
+  </head>
+  <body data-theme="meadow" data-sky="day">
+    <!-- ======================= SKY BACKDROP ======================= -->
+    <div id="sky" aria-hidden="true">
+      <div class="sky-layer" data-sky="meadow"></div>
+      <div class="sky-layer" data-sky="breeze"></div>
+      <div class="sky-layer" data-sky="golden"></div>
+      <div class="sky-layer" data-sky="frost"></div>
+      <div class="sky-layer" data-sky="aurora"></div>
+      <div class="sky-layer" data-sky="summit"></div>
+      <div class="sky-stars" id="sky-stars"></div>
+      <div class="sky-aurora">
+        <span class="ribbon r1"></span>
+        <span class="ribbon r2"></span>
+        <span class="ribbon r3"></span>
+      </div>
+      <div class="sky-orb"></div>
+      <div class="cloud-band c1"></div>
+      <div class="cloud-band c2"></div>
+      <div class="cloud-band c3"></div>
+      <div class="sky-haze"></div>
+    </div>
+
+    <!-- ======================= 3D CANVAS ======================= -->
+    <canvas id="game-canvas" aria-label="Cloudberry Climb game world"></canvas>
+    <div id="fade" aria-hidden="true"></div>
+    <div id="flash" aria-hidden="true"></div>
+
+    <!-- ======================= HUD ======================= -->
+    <div id="hud" class="hud hidden" aria-live="off">
+      <div class="hud-progress" aria-hidden="true">
+        <div class="hud-progress-fill" id="hud-progress-fill"></div>
+        <div class="hud-progress-tick" id="hud-tick-1" title="Waystone"></div>
+        <div class="hud-progress-tick" id="hud-tick-2" title="Waystone"></div>
+        <div class="hud-progress-beacon" title="Summit"></div>
+        <div class="hud-progress-dot" id="hud-progress-dot"></div>
+      </div>
+      <div class="hud-top">
+        <div class="hud-pill level-pill">
+          <span class="level-badge" id="hud-level-num">01</span>
+          <div class="level-pill-text">
+            <strong id="hud-level-name">Dewdrop Meadow</strong>
+            <span id="hud-alt">▲ 0 m</span>
+          </div>
+        </div>
+
+        <div class="hud-goals" id="hud-goals" aria-label="Level goals">
+          <div class="goal-pill" id="goal-motes" title="Collect all 3 Sun Motes">
+            <span class="goal-ico mote">●</span>
+            <span class="goal-label">Motes</span>
+            <span class="goal-count" id="hud-motes">0/3</span>
+          </div>
+          <div class="goal-pill" id="goal-moon" title="Find the hidden Moonpetal">
+            <span class="goal-ico moon">◆</span>
+            <span class="goal-label">Moonpetal</span>
+            <span class="goal-count" id="hud-moon">hidden</span>
+          </div>
+          <div class="goal-pill" id="goal-flawless" title="Reach the summit without falling or getting hurt">
+            <span class="goal-ico flawless">✦</span>
+            <span class="goal-label">Flawless</span>
+            <span class="goal-count" id="hud-flawless">clean</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill score-pill" title="Run score">
+            <span class="score-star">★</span>
+            <span id="hud-score">0</span>
+          </div>
+          <button id="btn-pause" class="icon-btn glass hud-pause" aria-label="Pause (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= TOUCH CONTROLS ======================= -->
+    <div id="touch-controls" class="touch-controls" aria-hidden="true">
+      <div class="touch-move">
+        <button id="touch-left" class="touch-btn" aria-label="Move left" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <button id="touch-right" class="touch-btn" aria-label="Move right" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+      <button id="touch-jump" class="touch-btn touch-jump" aria-label="Jump" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" /></svg>
+        <span>JUMP</span>
+      </button>
+    </div>
+
+    <!-- ======================= KEY HINT ======================= -->
+    <div id="key-hint" class="key-hint hidden" aria-hidden="true">
+      <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Move</span>
+      <span class="hint-sep"></span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span class="hint-sep"></span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </div>
+
+    <!-- ======================= TOASTS / BANNER ======================= -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="level-banner" class="level-banner" aria-live="polite">
+      <span class="banner-kicker" id="banner-kicker">Level 01</span>
+      <span class="banner-title" id="banner-title">Dewdrop Meadow</span>
+      <span class="banner-sub" id="banner-sub">Where every climb begins</span>
+    </div>
+    <div id="confetti-root" class="confetti-root" aria-hidden="true"></div>
+
+    <!-- ======================= LOADING SCREEN ======================= -->
+    <section id="screen-loading" class="screen loading-screen">
+      <div class="loading-inner">
+        <div class="loading-mark" aria-hidden="true">
+          <span class="mark-hill"></span>
+          <span class="mark-star">✦</span>
+        </div>
+        <p class="eyebrow light">A cozy little sky-climb</p>
+        <h1 class="logo logo-loading"><span>Cloudberry</span><em>Climb</em></h1>
+        <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+        <p class="loading-text" id="loading-text">Waking the floating isles… 0%</p>
+      </div>
+      <p class="loading-credit">Featuring the Kenney Platformer Kit · CC0</p>
+    </section>
+
+    <!-- ======================= MAIN MENU ======================= -->
+    <section id="screen-menu" class="screen menu-screen hidden">
+      <div class="menu-top">
+        <div class="brand-chip"><span class="brand-star">✦</span> Cloudberry Climb</div>
+        <div class="menu-top-actions">
+          <button id="menu-sound" class="icon-btn glass" aria-label="Toggle sound">
+            <svg class="ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-main">
+        <div class="menu-copy">
+          <p class="eyebrow">A cozy little sky-climb</p>
+          <h1 class="logo"><span>Cloudberry</span><em>Climb</em></h1>
+          <p class="tagline">
+            Hop across floating garden isles, chase sun motes and moonpetals, and see how high your feet can carry you.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-continue" class="btn btn-primary btn-xl hidden">
+              <span class="btn-ico">▲</span>
+              <span class="btn-text"><strong>Continue Climb</strong><small id="continue-sub">Level 1 · Dewdrop Meadow</small></span>
+            </button>
+            <button id="btn-start" class="btn btn-primary btn-xl">
+              <span class="btn-ico">✦</span>
+              <span class="btn-text"><strong>Start Climbing</strong><small>Six isles. One starlit summit.</small></span>
+            </button>
+            <div class="menu-secondary">
+              <button id="btn-new" class="btn btn-ghost hidden">New Climb</button>
+              <button id="btn-levels" class="btn btn-ghost"><span>▦</span> Level Map</button>
+              <button id="btn-how" class="btn btn-ghost"><span>?</span> How to Play</button>
+            </div>
+          </div>
+          <div class="menu-stats">
+            <div class="stat">
+              <span class="stat-ico star">★</span>
+              <div><strong id="stat-stars">0 / 18</strong><small>Stars</small></div>
+            </div>
+            <div class="stat">
+              <span class="stat-ico">▲</span>
+              <div><strong id="stat-height">0 m</strong><small>Best height</small></div>
+            </div>
+            <div class="stat">
+              <span class="stat-ico">✦</span>
+              <div><strong id="stat-points">0</strong><small>Best score</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-side" aria-hidden="true"></div>
+      </div>
+
+      <div class="menu-bottom">
+        <div class="character-picker">
+          <div class="picker-head">
+            <span class="picker-label">Climb as</span>
+            <span class="picker-name" id="picker-name">Oopi · Minty &amp; fearless</span>
+          </div>
+          <div class="picker-row" id="character-picker" role="radiogroup" aria-label="Choose your climber"></div>
+        </div>
+        <div class="credit">Art by Kenney · CC0 &nbsp;·&nbsp; Procedural isles, built with Three.js</div>
+      </div>
+    </section>
+
+    <!-- ======================= MODALS ======================= -->
+    <div id="modal-root" class="modal-root hidden">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+
+      <!-- Level intro -->
+      <section id="intro-card" class="card intro-card modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="intro-name">
+        <div class="card-topline">
+          <span class="kicker" id="intro-kicker">Level 01 · Morning</span>
+          <span class="seed-chip">Trail <b id="intro-seed">CLOUDY</b></span>
+        </div>
+        <h2 class="card-title" id="intro-name">Dewdrop Meadow</h2>
+        <p class="card-sub" id="intro-sub">Where every climb begins</p>
+        <p class="card-blurb" id="intro-blurb"></p>
+        <div class="goal-list">
+          <div class="goal-row primary">
+            <span class="goal-badge">▲</span>
+            <div class="goal-row-text"><strong>Reach the summit beacon</strong><small>Climb to the glowing arch at the top of the isle.</small></div>
+            <span class="goal-pts">+100</span>
+          </div>
+          <div class="goal-row">
+            <span class="goal-badge mote">●</span>
+            <div class="goal-row-text"><strong>Gather 3 Sun Motes</strong><small>One floats over the trail, one over a gap, one off the beaten path.</small></div>
+            <span class="goal-pts">+45</span>
+          </div>
+          <div class="goal-row">
+            <span class="goal-badge moon">◆</span>
+            <div class="goal-row-text"><strong>Find the hidden Moonpetal</strong><small>Look for a little side-isle that asks for a braver jump.</small></div>
+            <span class="goal-pts">+50</span>
+          </div>
+          <div class="goal-row">
+            <span class="goal-badge flawless">✦</span>
+            <div class="goal-row-text"><strong>Flawless ascent</strong><small>Reach the beacon without falling off the trail or touching a hazard.</small></div>
+            <span class="goal-pts">+75</span>
+          </div>
+        </div>
+        <div class="intro-controls" id="intro-controls">
+          <div class="ctrl-desktop"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> move <span>·</span> <kbd>Space</kbd> jump (hold for height) <span>·</span> <kbd>Esc</kbd> pause</div>
+          <div class="ctrl-touch">Use the on-screen arrows to move and the big button to jump. Hold jump for a higher hop.</div>
+        </div>
+        <div class="card-actions">
+          <button id="btn-begin" class="btn btn-primary btn-wide"><span>Begin Climb</span><span class="btn-arrow">→</span></button>
+          <button id="btn-intro-back" class="btn btn-ghost">Back to Camp</button>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section id="pause-card" class="card pause-card modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <span class="kicker">Taking a breather</span>
+        <h2 class="card-title" id="pause-title">Paused</h2>
+        <p class="card-sub" id="pause-sub">Level 1 · Dewdrop Meadow</p>
+        <div class="pause-stats" id="pause-stats"></div>
+        <div class="card-actions stack">
+          <button id="btn-resume" class="btn btn-primary btn-wide"><span>Keep Climbing</span><span class="btn-arrow">→</span></button>
+          <div class="btn-row">
+            <button id="btn-checkpoint" class="btn btn-ghost">Restart from Waystone</button>
+            <button id="btn-replay-pause" class="btn btn-ghost">Replay Level</button>
+          </div>
+          <button id="btn-quit" class="btn btn-text">Save &amp; return to camp</button>
+        </div>
+      </section>
+
+      <!-- Level clear / summit -->
+      <section id="clear-card" class="card clear-card modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+        <div id="clear-content"></div>
+      </section>
+
+      <!-- Level map -->
+      <section id="levels-card" class="card wide-card modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="card-topline">
+          <span class="kicker">Choose your next climb</span>
+          <span class="seed-chip">Trail <b id="levels-seed">CLOUDY</b></span>
+        </div>
+        <h2 class="card-title" id="levels-title">The Sky Trail</h2>
+        <p class="card-sub">Six floating regions, one continuous ascent. Unlock each summit as you climb.</p>
+        <div id="levels-grid" class="levels-grid"></div>
+        <div class="card-actions">
+          <button id="btn-levels-close" class="btn btn-ghost">Back</button>
+        </div>
+      </section>
+
+      <!-- How to play -->
+      <section id="howto-card" class="card wide-card howto-card modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="card-topline">
+          <span class="kicker">A tiny field guide</span>
+          <span class="seed-chip">Cozy, not easy</span>
+        </div>
+        <h2 class="card-title" id="howto-title">How to Play</h2>
+        <div class="howto-grid">
+          <div class="howto-block">
+            <h3><span>1</span> Move &amp; jump</h3>
+            <p><b>Desktop:</b> <kbd>A</kbd><kbd>D</kbd> or arrow keys to move, <kbd>Space</kbd> / <kbd>W</kbd> to jump. Hold jump for a higher hop, tap for a short one. Jumps are forgiving: a short coyote-time and jump buffer have your back.</p>
+            <p><b>Phone:</b> use the on-screen arrows and the big jump button. Multi-touch works, so you can steer mid-air.</p>
+            <p><b>Gamepad:</b> left stick / d-pad and A. Start pauses.</p>
+          </div>
+          <div class="howto-block">
+            <h3><span>2</span> Know your isles</h3>
+            <ul class="legend-list">
+              <li><i class="dot grass"></i><span><b>Grass &amp; snow isles</b> are solid ground. Rest as long as you like.</span></li>
+              <li><i class="dot blue"></i><span><b>Blue crates</b> drift back and forth or up and down. Hop on when they swing close.</span></li>
+              <li><i class="dot wood"></i><span><b>Wooden planks</b> tremble, then fall a beat after you land. Keep moving!</span></li>
+              <li><i class="dot gold"></i><span><b>Waystones</b> (golden stars) are checkpoints. Touch one to save your climb.</span></li>
+              <li><i class="dot thorn"></i><span><b>Thorns, pop-spikes and saws</b> hurt: you poof back to the last waystone. Gaps only make you fall — but both break a Flawless run.</span></li>
+            </ul>
+          </div>
+          <div class="howto-block">
+            <h3><span>3</span> Chase 100%</h3>
+            <p>Every level has a <b>primary goal</b> (reach the summit beacon) and <b>three secondary goals</b> worth points and a star each:</p>
+            <ul class="legend-list">
+              <li><i class="dot gold"></i><span><b>Sun Motes</b> — three golden coins per level. One is on a side-isle.</span></li>
+              <li><i class="dot purple"></i><span><b>Moonpetal</b> — a hidden diamond jewel on a risky side-isle.</span></li>
+              <li><i class="dot mint"></i><span><b>Flawless</b> — reach the beacon without falling off the trail or getting hurt.</span></li>
+            </ul>
+            <p>Earn all 18 stars across the six regions to truly conquer the sky trail.</p>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button id="btn-howto-close" class="btn btn-primary btn-wide"><span>Got it — let's climb</span><span class="btn-arrow">→</span></button>
+        </div>
+      </section>
+    </div>
+
+    <noscript>Cloudberry Climb needs JavaScript and WebGL to run. Please enable them and reload.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

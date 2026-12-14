@@ -55,7 +55,7 @@ Sun Mote and Moonpetal points are added as you collect them; the beacon and Flaw
 
 ## How the procedural trail works
 
-The generator lives in [`src/game/levels.ts`](src/game/levels.ts), with shared physics constants in [`src/game/physics.ts`](src/game/physics.ts).
+The generator lives in [`app/src/game/levels.ts`](app/src/game/levels.ts), with shared physics constants in [`app/src/game/physics.ts`](app/src/game/physics.ts).
 
 1. A trail code seeds six independent region generators. Each region has its own hand-tuned difficulty envelope (island width, gap range, rise range, chance of moving/crumbling footholds, hazard density and hazard mix).
 2. Starting from the previous region's summit (or the trailhead for the first region), the generator builds an ascending zig-zag path. Every candidate step is tested with `canMakeJump(rise, gap)` before it is accepted, using the same jump velocity, gravities and run speed as the live player physics with a safety margin. Horizontal bounds are shared with the narrowest phone aspect ratio, so every trail is playable on a 390 px-wide screen.
@@ -67,6 +67,7 @@ The generator lives in [`src/game/levels.ts`](src/game/levels.ts), with shared p
 Run the generator verification across hundreds of random seeds with:
 
 ```bash
+cd app
 npm run verify:levels
 # or a larger sample:
 npx tsx scripts/verify-levels.ts 500
@@ -85,13 +86,15 @@ It checks reachability (including the worst-case positions of moving platforms),
 
 ## Run locally
 
-Requires Node.js 20+.
+Requires Node.js 20+. The Vite project lives in [`app/`](app); the repository root holds the synced production build that GitHub Pages serves.
 
 ```bash
+cd app
 npm install
-npm run dev       # http://localhost:5173
-npm run build     # type-check and build to dist/
-npm run preview   # serve the production build
+npm run dev          # http://localhost:5173
+npm run build        # type-check and build to app/dist/
+npm run preview      # serve app/dist/
+npm run build:pages  # build, then sync index.html + bundle/ + models/ + ui/ to the repo root
 npm run verify:levels
 ```
 
@@ -108,32 +111,52 @@ A few optional URL helpers are handy for testing and sharing:
 ## Project layout
 
 ```
-index.html                  App shell, HUD, cards and sky layers
-src/main.ts                 UI flows, menus, cards, HUD, input wiring, loop
-src/style.css               Responsive UI, sky themes, HUD, cards
-src/game/
-  assets.ts                 GLB manifest, loader, character list
-  audio.ts                  Web Audio music sequencer and SFX
-  game.ts                   Player physics, hazards, checkpoints, scoring, saves
-  input.ts                  Keyboard, touch buttons, gamepad
-  levels.ts                 Level configs, seeded generator, pose functions
-  physics.ts                Shared movement tuning and jump mathematics
-  rng.ts                    Seed hashing, PRNG, trail codes
-  stage.ts                  Renderer, orthographic diorama camera, lights, fog
-  storage.ts                Versioned localStorage schema and scoring helpers
-  themes.ts                 Sky/lighting/particle/audio-key theme specs
-  visuals.ts                Glow/blob textures, ambient particle field
-  world.ts                  Asset-based island/platform/character/diorama builders
-public/
-  models/                   Kenney Platformer Kit GLB models + colormap texture
-  ui/                       Characters, level thumbnails, cloud SVG, OG image
-scripts/verify-levels.ts    Generator reachability and distribution checks
-.github/workflows/deploy.yml GitHub Pages build & deploy workflow
+index.html                  Generated production HTML (synced from app/dist)
+bundle/                     Generated JS, CSS, fonts and cloud SVGs (synced)
+models/                     Generated copy of the Kenney GLB kit used by the game
+ui/                         Generated copy of character art, thumbnails, OG image
+.nojekyll                   Tells GitHub Pages to serve the files as-is
+app/                        Vite + TypeScript project
+  index.html                Dev HTML shell, HUD, cards and sky layers
+  src/main.ts               UI flows, menus, cards, HUD, input wiring, loop
+  src/style.css             Responsive UI, sky themes, HUD, cards
+  src/game/
+    assets.ts               GLB manifest, loader, character list
+    audio.ts                Web Audio music sequencer and SFX
+    game.ts                 Player physics, hazards, checkpoints, scoring, saves
+    input.ts                Keyboard, touch buttons, gamepad
+    levels.ts               Level configs, seeded generator, pose functions
+    physics.ts              Shared movement tuning and jump mathematics
+    rng.ts                  Seed hashing, PRNG, trail codes
+    stage.ts                Renderer, orthographic diorama camera, lights, fog
+    storage.ts              Versioned localStorage schema and scoring helpers
+    themes.ts               Sky/lighting/particle/audio-key theme specs
+    visuals.ts              Glow/blob textures, ambient particle field
+    world.ts                Asset-based platform/character/diorama builders
+  public/                   Source copies of the models and UI assets
+  scripts/verify-levels.ts  Generator reachability and distribution checks
+  scripts/sync-root.mjs     Copies the production build to the repo root
+assets/                     Original Kenney Platformer Kit files supplied with the task
+docs/                       README screenshots
+.github/workflows/ci.yml    Type-check, build and generator verification
 ```
 
 ## GitHub Pages
 
-Pushing to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): it installs dependencies, runs the type-check and production build, uploads `dist/` as a Pages artifact, and deploys it with GitHub Pages. Vite is configured with `base: './'`, so the same build works locally, at a user site root, or under the repository sub-path used by project Pages.
+The repository is configured to publish with GitHub Pages using **Deploy from a branch → `main` / (root)**. The root-level `index.html`, `bundle/`, `models/` and `ui/` are the production build; `.nojekyll` makes Pages serve them directly. Because Vite is built with `base: './'`, the same files work locally, at a user-site root, or under the `/DeepSeek-V4.1-Flash-1214_oneshot/` project path.
+
+Whenever you change the game source in `app/`, regenerate the published files and commit them:
+
+```bash
+cd app
+npm run build:pages
+```
+
+The live site is:
+
+**https://dpchamps-vibe-city.github.io/DeepSeek-V4.1-Flash-1214_oneshot/**
+
+A separate CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, production build and generator verification on every push and pull request.
 
 ## Credits & licences
 
